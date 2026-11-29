@@ -1,0 +1,25 @@
+name: playground-check
+# Builds the ERPNext Playground exactly as the Codespace does (playground/up.sh) on a throwaway runner,
+# then checks the version, the demo data and that every demo user can sign in. Manual only.
+on: workflow_dispatch
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+      - name: Build the playground
+        run: bash playground/up.sh; cat seed.log | grep -E '^(STEP|SEED|USER)'; test -f .playground_ready
+      - name: Checks
+        run: |
+          pw=$(grep -oE '^USER_PASSWORD=.*' seed.log | cut -d= -f2); bad=0
+          docker compose -p playground -f frappe_docker/pwd.yml exec -T backend bench version | grep -q 'erpnext 16.60.0' && echo "CHECK version=PASS" || { echo "CHECK version=FAIL"; bad=1; }
+          grep -q 'failed=0 ' seed.log && echo "CHECK seed_all_steps=PASS" || { echo "CHECK seed_all_steps=FAIL"; bad=1; }
+          for u in $(grep -oE '^USER +[a-z.]+@example.com' seed.log | awk '{print $2}'); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/method/login --data-urlencode "usr=$u" --data-urlencode "pwd=$pw")
+            [ "$code" = 200 ] && echo "CHECK login_$u=PASS" || { echo "CHECK login_$u=FAIL ($code)"; bad=1; }
+          done
+          exit $bad

@@ -1,0 +1,6 @@
+frappe_docker/
+.src/
+*.log
+.playground_ready
+PLAYGROUND_LOGIN.txt
+TEST_BUILD_LOGIN.txt
