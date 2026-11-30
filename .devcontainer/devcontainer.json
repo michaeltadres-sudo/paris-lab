@@ -1,0 +1,9 @@
+{
+  "name": "PARIS Lab - ERPNext Playground (stock ERPNext 16.60.0, demo data only)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": { "ghcr.io/devcontainers/features/docker-in-docker:2": {} },
+  "hostRequirements": { "cpus": 2 },
+  "forwardPorts": [8080],
+  "portsAttributes": { "8080": { "label": "ERPNext Playground", "onAutoForward": "silent" } },
+  "postStartCommand": "nohup bash -c 'bash playground/up.sh >> playground.log 2>&1 &' > /dev/null 2>&1"
+}
