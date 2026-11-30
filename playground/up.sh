@@ -54,16 +54,21 @@ say "STEP 3 demo data, users and roles"
 command -v python3 >/dev/null || { sudo apt-get update -qq >/dev/null; sudo apt-get install -y -qq python3 >/dev/null; }
 python3 -c "import requests" 2>/dev/null || pip install -q --break-system-packages requests >/dev/null 2>&1 \
   || { sudo apt-get update -qq >/dev/null; sudo apt-get install -y -qq python3-requests >/dev/null; }
-export LAB_USER_PW="Lab$(openssl rand -hex 4)"
+export LAB_USER_PW="lab$(shuf -i 100000-999999 -n 1)"   # lowercase + digits only: easy on a phone keyboard
 python3 playground/seed.py > seed.log 2>&1; tail -3 seed.log
 grep -q '^SEED RESULT' seed.log || fail "demo data did not load"
 
 say "STEP 4 replace the default Administrator password"
-ADMIN_PW="Adm$(openssl rand -hex 6)"
+ADMIN_PW="admin$(shuf -i 100000-999999 -n 1)"
 $COMPOSE exec -T backend bench --site frontend set-admin-password "$ADMIN_PW" > /dev/null 2>&1 || fail "could not set the Administrator password"
 USER_PW=$(grep -oE '^USER_PASSWORD=.*' seed.log | cut -d= -f2)
 {
   echo "ERPNext Playground — ERPNext الأصلي 16.60.0 — بيانات تجريبية فقط"
+  echo
+  echo "================ للدخول بسرعة ================"
+  echo "Email:    lab.owner@example.com"
+  echo "Password: $USER_PW"
+  echo "=============================================="
   echo
   echo "افتح: تبويب PORTS ثم أيقونة الكرة الأرضية بجانب 8080"
   echo "كلمة السر لكل المستخدمين التجريبيين: $USER_PW"
